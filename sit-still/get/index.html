@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get Sit Still</title>
+<!-- **The one link for every profile.** Instagram, Threads and TikTok bios
+     point here (alteraapps.com/sit-still/get/), and the page sends each
+     visitor to their own store: an iPhone or iPad to the App Store, an
+     Android phone or tablet to Google Play. Anything else (a computer, or a
+     browser we cannot read) stays on this page, which shows both stores.
+
+     GitHub Pages cannot redirect on the server, so the choice is made here
+     in the browser, before anything is drawn, with location.replace() so the
+     page does not sit in the back history and the Back button does not bounce
+     the visitor straight to the store again.
+
+     iPadOS 13 and later tells websites it is a Mac. A Mac has no touch
+     screen, so "Macintosh" with touch points is read as an iPad.
+
+     The two store addresses are the same ones the Sit Still page, the app and
+     the App Store listing use. Change them here and there together.
+
+     Not for search engines: the Sit Still page is the one to find. -->
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://alteraapps.com/sit-still/">
+<meta name="description" content="Download Sit Still, a cozy focus timer and app blocker, for iPhone, iPad and Android.">
+<meta property="og:title" content="Sit Still &mdash; A quiet room to focus in">
+<meta property="og:description" content="A cozy focus timer and app blocker, set in illustrated rooms. For iPhone, iPad and Android.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://alteraapps.com/sit-still/get/">
+<meta property="og:site_name" content="Altera Apps">
+<meta property="og:image" content="https://alteraapps.com/sit-still/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="../app-icon.png">
+<link rel="apple-touch-icon" href="../app-icon.png">
+<script>
+  (function () {
+    var APP_STORE = "https://apps.apple.com/app/id6803553337";
+    var GOOGLE_PLAY = "https://play.google.com/store/apps/details?id=com.sitstill";
+    var ua = navigator.userAgent || "";
+    var ios = /iPhone|iPad|iPod/i.test(ua) ||
+              (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1);
+    var android = /Android/i.test(ua);
+    var to = ios ? APP_STORE : android ? GOOGLE_PLAY : null;
+    if (to) {
+      document.documentElement.className += ios ? " going going--ios" : " going going--android";
+      location.replace(to);
+    }
+  })();
+</script>
+<style>
+  :root{
+    --paper:#faf6ef; --ink:#2f2a26; --muted:#6b625a;
+    --terracotta:#b5654a; --rule:#e0d6c8; --card:#fffdf9;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --paper:#1c1917; --ink:#ece5da; --muted:#a49a8e;
+           --terracotta:#d08a6e; --rule:#3a342e; --card:#232019; }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--paper); color:var(--ink);
+    font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding:0 20px; display:flex; align-items:center; justify-content:center;
+  }
+  .wrap{max-width:520px;width:100%;padding:48px 0;text-align:center}
+  .icon{width:96px;height:96px;border-radius:22px;display:block;margin:0 auto 18px;
+    box-shadow:0 6px 20px rgba(0,0,0,.12)}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:2.3rem;
+    letter-spacing:-.01em;margin:0 0 .1em}
+  .lede{color:var(--muted);font-size:1.1rem;margin:0 0 1.6em}
+  a{color:var(--terracotta)}
+  .stores{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+  .badge{
+    display:flex;align-items:center;justify-content:center;gap:14px;flex:1 1 220px;
+    background:var(--ink);color:var(--paper);border-radius:12px;padding:15px 22px;
+    text-decoration:none;user-select:none;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .badge:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,0,0,.16)}
+  .badge:focus-visible{outline:2px solid var(--terracotta);outline-offset:3px}
+  .badge svg{flex:none}
+  .badge .txt{display:flex;flex-direction:column;line-height:1.18;text-align:left}
+  .badge .small{font-size:.74rem;letter-spacing:.01em}
+  .badge .big{font-size:1.3rem;font-weight:500;letter-spacing:-.015em}
+  .more{margin:1.8em 0 0;font-size:.95rem;color:var(--muted)}
+  /* While the store opens: one line, and the badges stay underneath in case
+     the hand-off is refused (some in-app browsers ask first). */
+  .opening{display:none;color:var(--muted);margin:0 0 1.4em}
+  .going .opening{display:block}
+  .going--ios .only-android, .going--android .only-ios{display:none}
+  @media (prefers-reduced-motion: reduce){ .badge{transition:none} .badge:hover{transform:none} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <img class="icon" src="../app-icon.png" alt="" width="96" height="96">
+  <h1>Sit Still</h1>
+  <p class="lede">A quiet room to focus in.</p>
+
+  <p class="opening"><span class="only-ios">Opening the App Store&hellip;</span><span class="only-android">Opening Google Play&hellip;</span></p>
+
+  <div class="stores">
+    <a class="badge only-ios" href="https://apps.apple.com/app/id6803553337"
+       aria-label="Download Sit Still on the App Store">
+      <svg width="26" height="31" viewBox="0 0 24 28" fill="currentColor" aria-hidden="true">
+        <path d="M12.15 8.9c-.95 0-2.42-1.08-3.96-1.04-2.04.03-3.91 1.18-4.96 3.01-2.12 3.68-.55 9.1 1.52 12.09 1.01 1.45 2.2 3.09 3.79 3.04 1.52-.07 2.09-.99 3.93-.99 1.83 0 2.35.99 3.96.95 1.64-.03 2.68-1.48 3.68-2.95 1.15-1.69 1.63-3.32 1.66-3.41-.04-.02-3.18-1.23-3.22-4.86-.03-3.04 2.48-4.5 2.6-4.56-1.43-2.09-3.63-2.33-4.39-2.38-2-.15-3.68 1.1-4.61 1.1zM15.53 5.83c.84-1.02 1.4-2.43 1.25-3.83-1.21.05-2.67.8-3.54 1.82-.78.89-1.45 2.33-1.27 3.71 1.34.1 2.72-.69 3.56-1.7z"/>
+      </svg>
+      <span class="txt"><span class="small">Download on the</span><span class="big">App Store</span></span>
+    </a>
+    <a class="badge only-android" href="https://play.google.com/store/apps/details?id=com.sitstill"
+       aria-label="Get Sit Still on Google Play">
+      <svg width="25" height="29" viewBox="0 0 20 24" aria-hidden="true">
+        <path fill="#00A0FF" d="M.5 1.2C.2 1.5 0 2 0 2.7v18.6c0 .7.2 1.2.5 1.5l.1.1 10.4-10.4v-.2L.6 1.1l-.1.1z"/>
+        <path fill="#FFBC00" d="M14.4 15.9l-3.4-3.5v-.2l3.5-3.5.1.1 4.1 2.4c1.2.7 1.2 1.8 0 2.5l-4.3 2.2z"/>
+        <path fill="#FF3A44" d="M14.5 15.8L11 12.3.5 22.8c.4.4 1 .5 1.8.1l12.2-7z"/>
+        <path fill="#00C853" d="M14.5 8.7L2.3 1.8C1.6 1.3.9 1.4.5 1.8L11 12.3l3.5-3.6z"/>
+      </svg>
+      <span class="txt"><span class="small">Get it on</span><span class="big">Google Play</span></span>
+    </a>
+  </div>
+
+  <p class="more"><a href="../">More about Sit Still</a></p>
+</main>
+</body>
+</html>
