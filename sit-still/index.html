@@ -181,12 +181,15 @@
   .hint{color:var(--muted);font-size:.88rem;margin:-6px 0 0}
 
   /* ---------- ticker ---------- */
-  .ticker{margin-top:64px;border-block:1px solid rgba(244,235,220,.09);overflow:hidden;padding:18px 0;background:var(--dusk)}
-  .ticker ul{display:flex;width:max-content;margin:0;padding:0;list-style:none;animation:tick 48s linear infinite}
-  .ticker:hover ul{animation-play-state:paused}
+  /* Rolled by script (see "ticker" at the end): it drifts on its own, and a
+     finger or the mouse can hold it and slide it either way. pan-y leaves
+     vertical swipes to the page. */
+  .ticker{margin-top:64px;border-block:1px solid rgba(244,235,220,.09);overflow:hidden;padding:18px 0;background:var(--dusk);
+    touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+  .ticker.dragging{cursor:grabbing}
+  .ticker ul{display:flex;width:max-content;margin:0;padding:0;list-style:none;will-change:transform}
   .ticker li{display:flex;align-items:center;gap:26px;padding-right:26px;font-family:var(--serif);font-size:1.3rem;white-space:nowrap}
   .ticker svg{width:16px;height:16px;fill:var(--lamp);opacity:.8}
-  @keyframes tick{to{transform:translateX(-50%)}}
 
   /* ---------- screenshot tour ---------- */
   .tour{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:56px 24px 34px;margin-top:8px;scrollbar-width:thin;scrollbar-color:var(--ember) transparent}
@@ -214,7 +217,9 @@
   .cats li{background:var(--dusk);border-radius:22px;padding:22px 22px 24px;display:flex;flex-direction:column}
   .cats .bed{position:relative;height:150px;margin-bottom:12px}
   .cats .bed::before{content:"";position:absolute;left:12%;right:12%;bottom:10px;height:38px;border-radius:50%;background:radial-gradient(closest-side,rgba(240,194,123,.22),transparent)}
-  .cats .still{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);height:140px;width:auto;max-width:none}
+  .cats .still{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);height:140px;width:auto;max-width:none;transform-origin:50% 100%}
+  /* Biscuit is drawn larger than the others; the app shows the picture 7% smaller. */
+  .cats .still[data-cat="biscuit"]{scale:.93}
   .cats h3{font-size:1.4rem;display:flex;align-items:baseline;gap:10px}
   .cats h3 small{font-family:var(--sans);font-size:.75rem;color:var(--muted)}
   .cats p{color:var(--muted);margin:.3em 0 1.1em;flex:1}
@@ -302,8 +307,8 @@
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
-    .ticker ul{animation:none;flex-wrap:wrap;width:auto;justify-content:center}
-    .ticker li[aria-hidden]{display:none}
+    .ticker{cursor:auto}
+    .ticker ul{flex-wrap:wrap;width:auto;justify-content:center;row-gap:6px}
   }
 </style>
 </head>
@@ -751,7 +756,7 @@ const list=$("#catList");
 CAT_INFO.forEach(([id,name,blurb,tier])=>{
   const li=document.createElement("li");
   li.innerHTML='<div class="bed"><img class="still" loading="lazy" width="440" alt=""></div><h3></h3><p></p><button class="pick" type="button"></button>';
-  const img=li.querySelector(".still");img.src="cats/"+id+".webp";img.alt=name+", asleep";
+  const img=li.querySelector(".still");img.src="cats/"+id+".webp";img.dataset.cat=id;img.alt=name+", asleep";
   li.querySelector("h3").innerHTML=name+" <small>"+tier+"</small>";
   li.querySelector("p").textContent=blurb;
   const pick=li.querySelector(".pick");pick.dataset.cat=id;pick.textContent="Sit with "+name;
@@ -788,6 +793,55 @@ APPS.forEach(([n,c,g])=>{
   apps.appendChild(b);
 });
 $("#shieldBtn").onclick=()=>shield.classList.remove("open");
+
+/* ---------- ticker: drifts, and can be held and slid ---------- */
+(function(){
+  if(still)return;                       // reduced motion: the list just wraps, still
+  const tk=$(".ticker"),ul=tk.querySelector("ul"),set=[...ul.children];
+  let setW=0,x=0,vel=0,drag=null,hover=false,last=performance.now(),seen=true;
+  const SPEED=40;                        // px a second, leftwards
+  function build(){
+    ul.querySelectorAll("[aria-hidden]").forEach(n=>n.remove());
+    setW=ul.scrollWidth;
+    const copies=Math.ceil(tk.clientWidth/setW)+1;
+    for(let i=0;i<copies;i++)set.forEach(li=>{const c=li.cloneNode(true);c.setAttribute("aria-hidden","true");ul.appendChild(c);});
+  }
+  build();
+  if(document.fonts)document.fonts.ready.then(build);
+  let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(build,150);});
+  if("IntersectionObserver" in window)new IntersectionObserver(e=>{seen=e[0].isIntersecting;}).observe(tk);
+  function frame(t){
+    const dt=Math.min(.05,(t-last)/1000);last=t;
+    if(!drag&&seen){
+      if(Math.abs(vel)>8){x+=vel*dt;vel*=Math.pow(.03,dt);}   // coast after a flick
+      else{vel=0;if(!hover)x-=SPEED*dt;}
+    }
+    if(setW){x%=setW;if(x>0)x-=setW;}
+    ul.style.transform="translate3d("+x+"px,0,0)";
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  tk.addEventListener("pointerdown",e=>{
+    if(e.button>0)return;
+    drag={id:e.pointerId,from:e.clientX,x0:x,lx:e.clientX,lt:performance.now()};vel=0;
+    tk.setPointerCapture(e.pointerId);tk.classList.add("dragging");
+  });
+  tk.addEventListener("pointermove",e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const now=performance.now(),dt=Math.max(1,now-drag.lt);
+    x=drag.x0+(e.clientX-drag.from);
+    vel=.8*((e.clientX-drag.lx)/dt*1000)+.2*vel;
+    drag.lx=e.clientX;drag.lt=now;
+  });
+  const end=e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    if(performance.now()-drag.lt>80)vel=0;   // held still before letting go: no flick
+    drag=null;tk.classList.remove("dragging");
+  };
+  tk.addEventListener("pointerup",end);tk.addEventListener("pointercancel",end);
+  tk.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")hover=true;});
+  tk.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")hover=false;});
+})();
 })();
 </script>
 </body>
