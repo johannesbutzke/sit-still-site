@@ -218,8 +218,8 @@
   .cats .bed{position:relative;height:150px;margin-bottom:12px}
   .cats .bed::before{content:"";position:absolute;left:12%;right:12%;bottom:10px;height:38px;border-radius:50%;background:radial-gradient(closest-side,rgba(240,194,123,.22),transparent)}
   .cats .still{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);height:140px;width:auto;max-width:none;transform-origin:50% 100%}
-  /* Biscuit is drawn larger than the others; the app shows the picture 7% smaller. */
-  .cats .still[data-cat="biscuit"]{scale:.93}
+  /* Biscuit is drawn larger than the others, so the picture is shown 7% smaller, twice over (0.93 × 0.93). */
+  .cats .still[data-cat="biscuit"]{scale:.8649}
   .cats h3{font-size:1.4rem;display:flex;align-items:baseline;gap:10px}
   .cats h3 small{font-family:var(--sans);font-size:.75rem;color:var(--muted)}
   .cats p{color:var(--muted);margin:.3em 0 1.1em;flex:1}
